@@ -113,6 +113,18 @@
           />
         </view>
 
+        <view class="form-item">
+          <text class="form-label">单位</text>
+          <input
+            class="form-input"
+            value="{{item.editUnit}}"
+            placeholder="例如：瓶 / 包 / 个 / 斤"
+            data-index="{{index}}"
+            data-field="editUnit"
+            bindinput="onVariantInput"
+          />
+        </view>
+
         <view class="image-section">
           <view class="image-label">口味图片</view>
 
@@ -200,6 +212,17 @@
         placeholder="请输入库存"
         value="{{newVariant.stock}}"
         data-field="stock"
+        bindinput="onNewVariantInput"
+      />
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">单位</text>
+      <input
+        class="form-input"
+        placeholder="例如：瓶 / 包 / 个 / 斤"
+        value="{{newVariant.unit}}"
+        data-field="unit"
         bindinput="onNewVariantInput"
       />
     </view>

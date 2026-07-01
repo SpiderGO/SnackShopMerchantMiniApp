@@ -19,6 +19,7 @@ Page({
       variantName: '',
       price: '',
       stock: '',
+      unit: '件',
       imageUrl: ''
     }
   },
@@ -121,6 +122,7 @@ Page({
           editVariantName: variant.variantName || '',
           editPrice: String(variant.price),
           editStock: String(variant.stock),
+          editUnit: variant.unit || '件',
           editImageUrl: variant.imageUrl || ''
         }));
 
@@ -371,6 +373,7 @@ Page({
     const variantName = variant.editVariantName.trim();
     const price = Number(variant.editPrice);
     const stock = Number(variant.editStock);
+    const unit = variant.editUnit.trim() || '件';
     const imageUrl = variant.editImageUrl.trim();
 
     if (!variantName) {
@@ -408,6 +411,7 @@ Page({
         variantName,
         price,
         stock,
+        unit,
         imageUrl
       },
       success: res => {
@@ -513,6 +517,7 @@ Page({
     const variantName = this.data.newVariant.variantName.trim();
     const price = Number(this.data.newVariant.price);
     const stock = Number(this.data.newVariant.stock);
+    const unit = this.data.newVariant.unit.trim() || '件';
     const imageUrl = this.data.newVariant.imageUrl.trim();
 
     if (!variantName) {
@@ -550,6 +555,7 @@ Page({
         variantName,
         price,
         stock,
+        unit,
         imageUrl
       },
       success: res => {
@@ -571,6 +577,7 @@ Page({
               variantName: '',
               price: '',
               stock: '',
+              unit: '件',
               imageUrl: ''
             }
           });

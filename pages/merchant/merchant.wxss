@@ -207,3 +207,67 @@
   align-items: center;
   justify-content: space-between;
 }
+
+.product-item {
+  display: flex;
+  align-items: center;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.product-item:last-child {
+  border-bottom: none;
+}
+
+.merchant-order-product-image {
+  width: 104rpx;
+  height: 104rpx;
+  border-radius: 16rpx;
+  background: #f2f2f2;
+  margin-right: 18rpx;
+  flex-shrink: 0;
+}
+
+.product-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.product-name {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #333333;
+  margin-bottom: 6rpx;
+}
+
+.product-spec {
+  font-size: 24rpx;
+  color: #999999;
+  margin-bottom: 8rpx;
+}
+
+.product-detail-row {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.product-detail-item {
+  display: flex;
+  align-items: center;
+  font-size: 24rpx;
+}
+
+.detail-label {
+  color: #999999;
+}
+
+.detail-price {
+  color: #d81e06;
+  font-weight: 700;
+}
+
+.detail-count {
+  color: #333333;
+  font-weight: 700;
+}
