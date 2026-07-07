@@ -249,25 +249,34 @@
 .product-detail-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 24rpx;
+  margin-top: 8rpx;
 }
 
 .product-detail-item {
   display: flex;
   align-items: center;
-  font-size: 24rpx;
+  line-height: 1.2;
 }
 
 .detail-label {
+  font-size: 24rpx;
   color: #999999;
+  line-height: 1.2;
+  margin-right: 6rpx;
 }
 
 .detail-price {
+  font-size: 26rpx;
   color: #d81e06;
   font-weight: 700;
+  line-height: 1.2;
 }
 
 .detail-count {
+  font-size: 26rpx;
   color: #333333;
   font-weight: 700;
+  line-height: 1.2;
 }

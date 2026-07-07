@@ -47,13 +47,13 @@
 
             <view class="product-detail-row">
               <view class="product-detail-item">
-                <text class="detail-label">单价：</text>
-                <text class="detail-price">￥{{product.price}}</text>
+                <view class="detail-label">单价：</view>
+                <view class="detail-price">￥{{product.price}} / {{product.unit || '件'}}</view>
               </view>
 
               <view class="product-detail-item">
-                <text class="detail-label">数量：</text>
-                <text class="detail-count">{{product.quantity}}</text>
+                <view class="detail-label">数量：</view>
+                <view class="detail-count">{{product.quantity}}</view>
               </view>
             </view>
           </view>
