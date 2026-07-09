@@ -1,6 +1,17 @@
+const { BASE_URL } = require('../../utils/config');
 Page({
   data: {
-    orders: []
+    orders: [],
+    filteredOrders: [],
+    currentStatusFilter: '全部',
+  
+    statusFilters: [
+      '全部',
+      '待处理',
+      '待自提',
+      '已完成',
+      '已取消'
+    ]
   },
 
   onShow() {
@@ -37,6 +48,8 @@ Page({
         if (res.data.code === 0) {
           this.setData({
             orders: res.data.data
+          }, () => {
+            this.filterOrders();
           });
         } else {
           wx.showToast({
@@ -126,5 +139,96 @@ Page({
         url: '/pages/merchant-login/merchant-login'
       });
     }, 800);
-  }
+  },
+
+  cancelOrder(event) {
+    const orderId = event.currentTarget.dataset.id;
+    const token = wx.getStorageSync('merchantToken') || '';
+  
+    if (!orderId || !token) {
+      wx.showToast({
+        title: '订单信息异常',
+        icon: 'none'
+      });
+      return;
+    }
+  
+    wx.showModal({
+      title: '确认取消订单',
+      content: '商家取消后，订单状态将变为已取消，确定继续吗？',
+      confirmText: '确认取消',
+      confirmColor: '#d81e06',
+      success: modalRes => {
+        if (!modalRes.confirm) {
+          return;
+        }
+  
+        wx.request({
+          url: `${BASE_URL}/api/orders/${orderId}/status`,
+          method: 'PATCH',
+          header: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          data: {
+            status: '已取消'
+          },
+          success: res => {
+            if (res.data.code === 0) {
+              wx.showToast({
+                title: '已取消',
+                icon: 'success'
+              });
+  
+              this.loadOrders();
+            } else {
+              wx.showToast({
+                title: res.data.message || '取消失败',
+                icon: 'none'
+              });
+            }
+          },
+          fail: () => {
+            wx.showToast({
+              title: '无法连接后端',
+              icon: 'none'
+            });
+          }
+        });
+      }
+    });
+  },
+
+  selectStatusFilter(event) {
+    const status = event.currentTarget.dataset.status;
+  
+    this.setData({
+      currentStatusFilter: status
+    }, () => {
+      this.filterOrders();
+    });
+  },
+  
+  filterOrders() {
+    const { orders, currentStatusFilter } = this.data;
+  
+    let filteredOrders = orders;
+  
+    if (currentStatusFilter === '待处理') {
+      filteredOrders = orders.filter(item => item.status === '待商家确认');
+    } else if (currentStatusFilter === '待自提') {
+      filteredOrders = orders.filter(item => {
+        return item.status === '已接单' || item.status === '待自提';
+      });
+    } else if (currentStatusFilter === '已完成') {
+      filteredOrders = orders.filter(item => item.status === '已完成');
+    } else if (currentStatusFilter === '已取消') {
+      filteredOrders = orders.filter(item => item.status === '已取消');
+    }
+  
+    this.setData({
+      filteredOrders
+    });
+  },
+
 });

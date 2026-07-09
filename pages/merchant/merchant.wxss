@@ -280,3 +280,60 @@
   font-weight: 700;
   line-height: 1.2;
 }
+
+.cancel-btn,
+.merchant-cancel-btn {
+  min-width: 180rpx;
+  height: 68rpx;
+  border-radius: 34rpx;
+  background-color: #ffffff;
+  color: #d81e06;
+  border: 1rpx solid #d81e06;
+  font-size: 28rpx;
+  font-weight: 700;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+  line-height: normal;
+  margin-left: 18rpx;
+}
+
+.cancel-btn::after,
+.merchant-cancel-btn::after {
+  border: none;
+}
+
+.cancelled-text {
+  color: #999999;
+  font-size: 28rpx;
+}
+
+.status-filter-bar {
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  white-space: nowrap;
+  margin-bottom: 24rpx;
+  padding-bottom: 6rpx;
+}
+
+.status-filter-item {
+  flex-shrink: 0;
+  padding: 12rpx 24rpx;
+  margin-right: 16rpx;
+  border-radius: 999rpx;
+  background-color: #ffffff;
+  color: #666666;
+  font-size: 26rpx;
+  border: 1rpx solid #eeeeee;
+}
+
+.status-filter-item.active {
+  background-color: #d81e06;
+  color: #ffffff;
+  border-color: #d81e06;
+  font-weight: 700;
+}
