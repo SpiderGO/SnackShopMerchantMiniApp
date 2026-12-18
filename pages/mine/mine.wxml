@@ -9,10 +9,15 @@
 
   <view class="panel">
     <view class="panel-item">
+      <text class="label">账号角色</text>
+      <text class="value">{{isOwner ? '店主' : '店员'}}</text>
+    </view>
+    <view class="panel-item">
       <text class="label">登录状态</text>
       <text class="value">已登录</text>
     </view>
   </view>
 
+  <button wx:if="{{isOwner}}" bindtap="openStaff">店员账号管理</button>
   <button class="logout-btn" bindtap="logout">退出登录</button>
 </view>

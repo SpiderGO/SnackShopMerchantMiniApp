@@ -38,12 +38,13 @@ Page({
         password
       },
       success: res => {
-        console.log('商家登录返回：', res.data);
   
-        if (res.data.code === 0) {
+        if (res.statusCode === 200 && res.data?.code === 0 && res.data.data?.token) {
           wx.setStorageSync('merchantLoggedIn', true);
           wx.setStorageSync('merchantToken', res.data.data.token);
           wx.setStorageSync('merchantUsername', res.data.data.username);
+          wx.setStorageSync('merchantRole', res.data.data.role);
+          this.setData({ password: '' });
           
           wx.showToast({
             title: '登录成功',
@@ -57,7 +58,7 @@ Page({
           }, 800);
         } else {
           wx.showToast({
-            title: res.data.message || '账号或密码错误',
+            title: res.data?.message || '账号或密码错误',
             icon: 'none'
           });
         }

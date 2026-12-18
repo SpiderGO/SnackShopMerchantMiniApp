@@ -35,6 +35,12 @@ Page({
       return;
     }
 
+    if (wx.getStorageSync('merchantRole') !== 'owner') {
+      this.setData({ products: [], filteredProducts: [] });
+      wx.showToast({ title: '商品管理仅限店主', icon: 'none' });
+      wx.switchTab({ url: '/pages/merchant/merchant' });
+      return;
+    }
     this.loadProducts();
   },
 

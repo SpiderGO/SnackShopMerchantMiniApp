@@ -1,6 +1,7 @@
 const { BASE_URL } = require('../../utils/config');
 Page({
   data: {
+    isOwner: false,
     orders: [],
     filteredOrders: [],
     currentStatusFilter: '全部',
@@ -25,6 +26,7 @@ Page({
       return;
     }
 
+    this.setData({ isOwner: wx.getStorageSync('merchantRole') === 'owner' });
     this.loadOrders();
   },
 
@@ -38,7 +40,6 @@ Page({
         'Authorization': `Bearer ${token}`
       },
       success: res => {
-        console.log('商家订单接口返回：', res.data);
 
         if (res.statusCode === 401) {
           this.handleUnauthorized();
@@ -142,6 +143,7 @@ Page({
   },
 
   cancelOrder(event) {
+    if (!this.data.isOwner) return;
     const orderId = event.currentTarget.dataset.id;
     const token = wx.getStorageSync('merchantToken') || '';
   
@@ -174,6 +176,10 @@ Page({
             status: '已取消'
           },
           success: res => {
+            if (res.statusCode === 401) {
+              this.handleUnauthorized();
+              return;
+            }
             if (res.data.code === 0) {
               wx.showToast({
                 title: '已取消',

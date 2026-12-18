@@ -118,7 +118,7 @@
         </view>
 
         <button
-          wx:if="{{item.status !== '已完成' && item.status !== '已取消'}}"
+          wx:if="{{isOwner && item.status !== '已完成' && item.status !== '已取消'}}"
           class="merchant-cancel-btn"
           size="mini"
           data-id="{{item.id}}"

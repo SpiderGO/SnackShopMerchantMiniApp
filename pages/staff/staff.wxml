@@ -1,0 +1,15 @@
+<view class="staff-page">
+  <view class="card">
+    <input placeholder="店员账号" maxlength="48" value="{{username}}" bindinput="onUsername" />
+    <input placeholder="初始密码，至少 12 位" maxlength="128" password value="{{password}}" bindinput="onPassword" />
+    <button type="primary" loading="{{saving}}" disabled="{{saving}}" bindtap="createStaff">添加店员</button>
+  </view>
+  <view wx:if="{{!staff.length}}" class="card">暂无店员账号</view>
+  <view wx:for="{{staff}}" wx:key="id" class="card member">
+    <view>
+      <view>{{item.username}}</view>
+      <view class="status">{{item.enabled ? '已启用' : '已停用'}}</view>
+    </view>
+    <button size="mini" data-id="{{item.id}}" bindtap="toggleStaff">{{item.enabled ? '停用' : '启用'}}</button>
+  </view>
+</view>

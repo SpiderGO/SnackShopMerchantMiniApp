@@ -1,0 +1,6 @@
+.staff-page { padding: 24rpx; }
+.card { background: #fff; padding: 24rpx; border-radius: 16rpx; margin-bottom: 20rpx; }
+.card input { padding: 14rpx; background: #f7f7f7; margin-bottom: 16rpx; border-radius: 8rpx; }
+.member { display: flex; align-items: center; justify-content: space-between; }
+.member button { margin: 0; }
+.status { font-size: 24rpx; color: #666; margin-top: 8rpx; }

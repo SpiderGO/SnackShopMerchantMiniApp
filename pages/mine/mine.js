@@ -2,7 +2,8 @@ const { BASE_URL } = require('../../utils/config');
 
 Page({
   data: {
-    username: ''
+    username: '',
+    isOwner: false
   },
 
   onShow() {
@@ -18,8 +19,13 @@ Page({
     }
 
     this.setData({
-      username: merchantUsername
+      username: merchantUsername,
+      isOwner: wx.getStorageSync('merchantRole') === 'owner'
     });
+  },
+
+  openStaff() {
+    wx.navigateTo({ url: '/pages/staff/staff' });
   },
 
   logout() {
@@ -43,6 +49,7 @@ Page({
             wx.removeStorageSync('merchantLoggedIn');
             wx.removeStorageSync('merchantToken');
             wx.removeStorageSync('merchantUsername');
+            wx.removeStorageSync('merchantRole');
 
             wx.showToast({
               title: '已退出登录',
@@ -61,6 +68,7 @@ Page({
             wx.removeStorageSync('merchantLoggedIn');
             wx.removeStorageSync('merchantToken');
             wx.removeStorageSync('merchantUsername');
+            wx.removeStorageSync('merchantRole');
 
             wx.showToast({
               title: '本地已退出',
