@@ -1,4 +1,4 @@
-const { BASE_URL } = require('../../utils/config');
+const { BASE_URL, apiRequest } = require('../../utils/config');
 
 Page({
   data: {
@@ -105,7 +105,7 @@ Page({
   },
 
   loadProducts() {
-    wx.request({
+    apiRequest({
       url: `${BASE_URL}/api/merchant/products`,
       method: 'GET',
       header: {
@@ -352,7 +352,7 @@ Page({
 
       const product = productsToUpdate[index];
 
-      wx.request({
+      apiRequest({
         url: `${BASE_URL}/api/products/${product.id}`,
         method: 'PATCH',
         header: {
@@ -527,7 +527,7 @@ Page({
     }
 
     this.setData({ savingProduct: true });
-    wx.request({
+    apiRequest({
       url: `${BASE_URL}/api/products`,
       method: 'POST',
       header: {
@@ -605,7 +605,7 @@ Page({
       return;
     }
 
-    wx.request({
+    apiRequest({
       url: `${BASE_URL}/api/products/${product.id}/enabled`,
       method: 'PATCH',
       header: {

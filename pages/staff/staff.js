@@ -1,4 +1,4 @@
-const { BASE_URL } = require('../../utils/config');
+const { BASE_URL, apiRequest } = require('../../utils/config');
 
 Page({
   data: { staff: [], username: '', password: '', saving: false },
@@ -9,7 +9,7 @@ Page({
 
   request(path, method, data) {
     const token = wx.getStorageSync('merchantToken') || '';
-    return new Promise((resolve, reject) => wx.request({
+    return new Promise((resolve, reject) => apiRequest({
       url: BASE_URL + '/api/merchant/staff' + path,
       method,
       data,

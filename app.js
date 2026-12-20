@@ -1,6 +1,8 @@
-// app.js
+const { showConfigurationNotice } = require('./utils/config');
+
 App({
   onLaunch() {
+    showConfigurationNotice();
     // 展示本地存储能力
     const logs = wx.getStorageSync('logs') || []
     logs.unshift(Date.now())

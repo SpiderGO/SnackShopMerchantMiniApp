@@ -1,4 +1,4 @@
-const { BASE_URL } = require('../../utils/config');
+const { BASE_URL, apiRequest, apiUpload, productImageReference, resolveProductImage } = require('../../utils/config');
 
 Page({
   data: {
@@ -10,7 +10,8 @@ Page({
       name: '',
       category: '',
       price: 0,
-      mainImageUrl: ''
+      mainImageUrl: '',
+      mainImagePreview: ''
     },
 
     variants: [],
@@ -20,7 +21,8 @@ Page({
       price: '',
       stock: '',
       unit: '件',
-      imageUrl: ''
+      imageUrl: '',
+      imagePreview: ''
     }
   },
 
@@ -57,7 +59,7 @@ Page({
       wx.showToast({ title: '请先添加并启用规格', icon: 'none' });
       return;
     }
-    wx.request({
+    apiRequest({
       url: `${BASE_URL}/api/products/${product.id}/enabled`,
       method: 'PATCH',
       header: {
@@ -96,7 +98,7 @@ Page({
   },
 
   loadProduct() {
-    wx.request({
+    apiRequest({
       url: `${BASE_URL}/api/merchant/products`,
       method: 'GET',
       header: {
@@ -152,8 +154,10 @@ Page({
           editPrice: String(variant.price),
           editStock: String(variant.stock),
           editUnit: variant.unit || '件',
-          editImageUrl: variant.imageUrl || ''
+          editImageUrl: productImageReference(variant.imageUrl),
+          editImagePreview: resolveProductImage(variant.imageUrl)
         }));
+        const mainImageUrl = productImageReference(product.mainImageUrl || product.imageUrl);
 
         this.setData({
           product,
@@ -162,7 +166,8 @@ Page({
             name: product.name || '',
             category: product.category || '',
             price: product.price || 0,
-            mainImageUrl: product.mainImageUrl || product.imageUrl || ''
+            mainImageUrl,
+            mainImagePreview: resolveProductImage(mainImageUrl)
           },
           variants
         });
@@ -186,7 +191,7 @@ Page({
       success: chooseRes => {
         const filePath = chooseRes.tempFiles[0].tempFilePath;
 
-        wx.uploadFile({
+        apiUpload({
           url: `${BASE_URL}/api/upload/product-image`,
           filePath,
           name: 'file',
@@ -214,7 +219,11 @@ Page({
             }
 
             if (result.code === 0) {
-              const imageUrl = result.data.fullUrl || `${BASE_URL}${result.data.url}`;
+              const imageUrl = productImageReference(result.data?.url || result.data?.fullUrl);
+              if (!imageUrl.startsWith('/uploads/products/')) {
+                wx.showToast({ title: '图片地址无效', icon: 'none' });
+                return;
+              }
 
               callback(imageUrl);
 
@@ -248,7 +257,8 @@ Page({
   uploadProductMainImage() {
     this.uploadImage(imageUrl => {
       this.setData({
-        'productForm.mainImageUrl': imageUrl
+        'productForm.mainImageUrl': imageUrl,
+        'productForm.mainImagePreview': resolveProductImage(imageUrl)
       });
     });
   },
@@ -269,7 +279,8 @@ Page({
         if (item.id === variantId) {
           return {
             ...item,
-            editImageUrl: imageUrl
+            editImageUrl: imageUrl,
+            editImagePreview: resolveProductImage(imageUrl)
           };
         }
 
@@ -285,7 +296,8 @@ Page({
   uploadNewVariantImage() {
     this.uploadImage(imageUrl => {
       this.setData({
-        'newVariant.imageUrl': imageUrl
+        'newVariant.imageUrl': imageUrl,
+        'newVariant.imagePreview': resolveProductImage(imageUrl)
       });
     });
   },
@@ -331,7 +343,7 @@ Page({
       return;
     }
 
-    wx.request({
+    apiRequest({
       url: `${BASE_URL}/api/products/${this.data.productId}`,
       method: 'PATCH',
       header: {
@@ -429,7 +441,7 @@ Page({
       return;
     }
 
-    wx.request({
+    apiRequest({
       url: `${BASE_URL}/api/product-variants/${variant.id}`,
       method: 'PATCH',
       header: {
@@ -490,7 +502,7 @@ Page({
 
     const nextEnabled = !variant.enabled;
 
-    wx.request({
+    apiRequest({
       url: `${BASE_URL}/api/product-variants/${variant.id}/enabled`,
       method: 'PATCH',
       header: {
@@ -573,7 +585,7 @@ Page({
       return;
     }
 
-    wx.request({
+    apiRequest({
       url: `${BASE_URL}/api/products/${this.data.productId}/variants`,
       method: 'POST',
       header: {
@@ -607,7 +619,8 @@ Page({
               price: '',
               stock: '',
               unit: '件',
-              imageUrl: ''
+              imageUrl: '',
+              imagePreview: ''
             }
           });
 

@@ -18,7 +18,7 @@ Page({
 
   login() {
     const { username, password } = this.data;
-    const { BASE_URL } = require('../../utils/config');
+    const { BASE_URL, apiRequest } = require('../../utils/config');
     if (!username.trim() || !password.trim()) {
       wx.showToast({
         title: '请输入账号和密码',
@@ -27,7 +27,7 @@ Page({
       return;
     }
   
-    wx.request({
+    apiRequest({
       url: `${BASE_URL}/api/merchant/login`,
       method: 'POST',
       header: {

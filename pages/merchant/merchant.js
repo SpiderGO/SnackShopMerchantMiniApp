@@ -1,4 +1,4 @@
-const { BASE_URL } = require('../../utils/config');
+const { BASE_URL, apiRequest, resolveProductImage } = require('../../utils/config');
 Page({
   data: {
     isOwner: false,
@@ -32,8 +32,7 @@ Page({
 
   loadOrders() {
     const token = wx.getStorageSync('merchantToken') || '';
-    const { BASE_URL } = require('../../utils/config');
-    wx.request({
+    apiRequest({
       url: `${BASE_URL}/api/merchant/orders`,
       method: 'GET',
       header: {
@@ -48,7 +47,13 @@ Page({
 
         if (res.data.code === 0) {
           this.setData({
-            orders: res.data.data
+            orders: res.data.data.map(order => ({
+              ...order,
+              items: order.items.map(item => ({
+                ...item,
+                displayImage: resolveProductImage(item.imageUrl)
+              }))
+            }))
           }, () => {
             this.filterOrders();
           });
@@ -82,8 +87,7 @@ Page({
 
   updateOrderStatus(orderId, status) {
     const token = wx.getStorageSync('merchantToken') || '';
-    const { BASE_URL } = require('../../utils/config');
-    wx.request({
+    apiRequest({
       url: `${BASE_URL}/api/orders/${orderId}/status`,
       method: 'PATCH',
       header: {
@@ -165,7 +169,7 @@ Page({
           return;
         }
   
-        wx.request({
+        apiRequest({
           url: `${BASE_URL}/api/orders/${orderId}/status`,
           method: 'PATCH',
           header: {

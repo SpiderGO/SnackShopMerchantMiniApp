@@ -50,7 +50,7 @@
         >
           <image
             class="merchant-order-product-image"
-            src="{{product.imageUrl || '/images/logo.jpg'}}"
+            src="{{product.displayImage || '/images/logo.jpg'}}"
             mode="aspectFill"
           ></image>
 

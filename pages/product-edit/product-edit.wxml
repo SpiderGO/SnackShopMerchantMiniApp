@@ -35,9 +35,9 @@
 
       <view class="upload-box" bindtap="uploadProductMainImage">
         <image
-          wx:if="{{productForm.mainImageUrl}}"
+          wx:if="{{productForm.mainImagePreview}}"
           class="upload-image"
-          src="{{productForm.mainImageUrl}}"
+          src="{{productForm.mainImagePreview}}"
           mode="aspectFill"
         ></image>
 
@@ -135,9 +135,9 @@
             bindtap="uploadVariantImage"
           >
             <image
-              wx:if="{{item.editImageUrl}}"
+              wx:if="{{item.editImagePreview}}"
               class="upload-image"
-              src="{{item.editImageUrl}}"
+              src="{{item.editImagePreview}}"
               mode="aspectFill"
             ></image>
 
@@ -233,9 +233,9 @@
 
       <view class="upload-box" bindtap="uploadNewVariantImage">
         <image
-          wx:if="{{newVariant.imageUrl}}"
+          wx:if="{{newVariant.imagePreview}}"
           class="upload-image"
-          src="{{newVariant.imageUrl}}"
+          src="{{newVariant.imagePreview}}"
           mode="aspectFill"
         ></image>
 
