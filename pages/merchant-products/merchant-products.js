@@ -15,12 +15,15 @@ Page({
     renameCategoryVisible: false,
     renameOldCategory: '',
     renameNewCategory: '',
+    savingProduct: false,
 
     newProduct: {
       name: '',
       category: '',
       price: '',
-      stock: ''
+      stock: '',
+      unit: '件',
+      mode: 'single'
     }
   },
 
@@ -118,7 +121,8 @@ Page({
 
         if (res.data.code === 0) {
           const products = res.data.data.map(item => ({
-            ...item
+            ...item,
+            hasEnabledVariants: (item.variants || []).some(variant => variant.enabled)
           }));
 
           const { categories, categoryOptions } = this.buildCategories(products);
@@ -468,11 +472,21 @@ Page({
     });
   },
 
+  selectProductMode(event) {
+    const mode = event.currentTarget.dataset.mode;
+    if (mode === 'single' || mode === 'multi') {
+      this.setData({ 'newProduct.mode': mode });
+    }
+  },
+
   createProduct() {
+    if (this.data.savingProduct) return;
     const name = this.data.newProduct.name.trim();
     const category = this.data.newProduct.category.trim();
+    const mode = this.data.newProduct.mode;
     const price = Number(this.data.newProduct.price);
     const stock = Number(this.data.newProduct.stock);
+    const unit = this.data.newProduct.unit.trim();
 
     if (!name) {
       wx.showToast({
@@ -490,7 +504,7 @@ Page({
       return;
     }
 
-    if (Number.isNaN(price) || price < 0) {
+    if (mode === 'single' && (!this.data.newProduct.price.trim() || !Number.isFinite(price) || price < 0)) {
       wx.showToast({
         title: '请输入正确价格',
         icon: 'none'
@@ -498,7 +512,8 @@ Page({
       return;
     }
 
-    if (!Number.isInteger(stock) || stock < 0) {
+    if (mode === 'single' && (!this.data.newProduct.stock.trim() || !Number.isInteger(stock) ||
+        stock < 0 || stock > 2147483647)) {
       wx.showToast({
         title: '请输入正确库存',
         icon: 'none'
@@ -506,6 +521,12 @@ Page({
       return;
     }
 
+    if (mode === 'single' && !unit) {
+      wx.showToast({ title: '请输入单位', icon: 'none' });
+      return;
+    }
+
+    this.setData({ savingProduct: true });
     wx.request({
       url: `${BASE_URL}/api/products`,
       method: 'POST',
@@ -513,12 +534,7 @@ Page({
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${wx.getStorageSync('merchantToken') || ''}`
       },
-      data: {
-        name,
-        category,
-        price,
-        stock
-      },
+      data: mode === 'single' ? { name, category, mode, price, stock, unit } : { name, category, mode },
       success: res => {
         console.log('新增商品返回：', res.data);
 
@@ -534,22 +550,24 @@ Page({
             this.saveCategories([...savedCategories, category]);
           }
 
-          wx.showToast({
-            title: '商品已新增',
-            icon: 'success'
-          });
-
           this.setData({
             selectedCategory: category,
             newProduct: {
               name: '',
               category,
               price: '',
-              stock: ''
+              stock: '',
+              unit: '件',
+              mode: 'single'
             }
           });
 
-          this.loadProducts();
+          if (mode === 'multi') {
+            wx.navigateTo({ url: `/pages/product-edit/product-edit?id=${res.data.data.id}` });
+          } else {
+            wx.showToast({ title: '商品已上架', icon: 'success' });
+            this.loadProducts();
+          }
         } else {
           wx.showToast({
             title: res.data.message || '新增失败',
@@ -564,7 +582,8 @@ Page({
           title: '无法连接后端',
           icon: 'none'
         });
-      }
+      },
+      complete: () => this.setData({ savingProduct: false })
     });
   },
 
@@ -581,6 +600,10 @@ Page({
     }
 
     const newEnabled = !product.enabled;
+    if (newEnabled && !product.hasEnabledVariants) {
+      this.goProductEdit(event);
+      return;
+    }
 
     wx.request({
       url: `${BASE_URL}/api/products/${product.id}/enabled`,

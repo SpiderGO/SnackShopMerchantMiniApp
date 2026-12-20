@@ -49,6 +49,35 @@ Page({
     this.loadProduct();
   },
 
+  toggleProductShelf() {
+    const product = this.data.product;
+    if (!product) return;
+    const enabled = !product.enabled;
+    if (enabled && !this.data.variants.some(variant => variant.enabled)) {
+      wx.showToast({ title: '请先添加并启用规格', icon: 'none' });
+      return;
+    }
+    wx.request({
+      url: `${BASE_URL}/api/products/${product.id}/enabled`,
+      method: 'PATCH',
+      header: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${wx.getStorageSync('merchantToken') || ''}`
+      },
+      data: { enabled },
+      success: res => {
+        if (res.statusCode === 401) return this.handleUnauthorized();
+        if (res.statusCode === 200 && res.data?.code === 0) {
+          this.setData({ 'product.enabled': enabled });
+          wx.showToast({ title: enabled ? '已上架' : '已下架', icon: 'success' });
+        } else {
+          wx.showToast({ title: res.data?.message || '操作失败', icon: 'none' });
+        }
+      },
+      fail: () => wx.showToast({ title: '无法连接后端', icon: 'none' })
+    });
+  },
+
   handleUnauthorized() {
     wx.removeStorageSync('merchantLoggedIn');
     wx.removeStorageSync('merchantToken');
@@ -384,7 +413,7 @@ Page({
       return;
     }
 
-    if (Number.isNaN(price) || price < 0) {
+    if (!variant.editPrice.trim() || !Number.isFinite(price) || price < 0) {
       wx.showToast({
         title: '请输入正确价格',
         icon: 'none'
@@ -392,7 +421,7 @@ Page({
       return;
     }
 
-    if (!Number.isInteger(stock) || stock < 0) {
+    if (!variant.editStock.trim() || !Number.isInteger(stock) || stock < 0 || stock > 2147483647) {
       wx.showToast({
         title: '请输入正确库存',
         icon: 'none'
@@ -528,7 +557,7 @@ Page({
       return;
     }
 
-    if (Number.isNaN(price) || price < 0) {
+    if (!this.data.newVariant.price.trim() || !Number.isFinite(price) || price < 0) {
       wx.showToast({
         title: '请输入正确价格',
         icon: 'none'
@@ -536,7 +565,7 @@ Page({
       return;
     }
 
-    if (!Number.isInteger(stock) || stock < 0) {
+    if (!this.data.newVariant.stock.trim() || !Number.isInteger(stock) || stock < 0 || stock > 2147483647) {
       wx.showToast({
         title: '请输入正确库存',
         icon: 'none'

@@ -1,6 +1,7 @@
 <view class="edit-page">
   <view wx:if="{{product}}" class="base-card">
     <view class="page-title">编辑商品</view>
+    <button size="mini" bindtap="toggleProductShelf">{{product.enabled ? '下架商品' : '上架商品'}}</button>
 
     <view class="base-title">商品基础信息</view>
 
@@ -57,10 +58,10 @@
   </view>
 
   <view wx:if="{{product}}" class="variant-card">
-    <view class="base-title">口味规格</view>
+    <view class="base-title">商品规格</view>
 
     <view wx:if="{{variants.length === 0}}" class="empty-box">
-      暂无口味规格
+      暂无规格，请添加后再上架。
     </view>
 
     <block wx:else>
@@ -79,7 +80,7 @@
         </view>
 
         <view class="form-item">
-          <text class="form-label">口味</text>
+          <text class="form-label">规格名称</text>
           <input
             class="form-input"
             value="{{item.editVariantName}}"
@@ -126,7 +127,7 @@
         </view>
 
         <view class="image-section">
-          <view class="image-label">口味图片</view>
+          <view class="image-label">规格图片</view>
 
           <view
             class="upload-box"
@@ -179,10 +180,10 @@
   </view>
 
   <view wx:if="{{product}}" class="variant-card">
-    <view class="base-title">新增口味</view>
+    <view class="base-title">新增规格</view>
 
     <view class="form-item">
-      <text class="form-label">口味</text>
+      <text class="form-label">规格名称</text>
       <input
         class="form-input"
         placeholder="例如：柠檬味 / 原味 / 香辣味"
@@ -228,7 +229,7 @@
     </view>
 
     <view class="image-section">
-      <view class="image-label">口味图片</view>
+      <view class="image-label">规格图片</view>
 
       <view class="upload-box" bindtap="uploadNewVariantImage">
         <image
@@ -246,7 +247,7 @@
     </view>
 
     <button class="create-variant-btn" bindtap="createVariant">
-      新增口味
+      新增规格
     </button>
   </view>
 </view>

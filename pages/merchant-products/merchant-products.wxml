@@ -56,26 +56,40 @@
       </view>
     </view>
 
-    <input
-      class="input"
-      type="digit"
-      placeholder="默认价格，例如：2.5"
-      value="{{newProduct.price}}"
-      data-field="price"
-      bindinput="onNewProductInput"
-    />
+    <view class="form-label">规格类型</view>
+    <view class="new-product-category-row">
+      <view class="new-product-category {{newProduct.mode === 'single' ? 'new-product-category-active' : ''}}"
+        data-mode="single" bindtap="selectProductMode">单规格</view>
+      <view class="new-product-category {{newProduct.mode === 'multi' ? 'new-product-category-active' : ''}}"
+        data-mode="multi" bindtap="selectProductMode">多规格</view>
+    </view>
 
-    <input
-      class="input"
-      type="number"
-      placeholder="默认库存，例如：80"
-      value="{{newProduct.stock}}"
-      data-field="stock"
-      bindinput="onNewProductInput"
-    />
+    <block wx:if="{{newProduct.mode === 'single'}}">
+      <input
+        class="input"
+        type="digit"
+        placeholder="价格，例如：2.5"
+        value="{{newProduct.price}}"
+        data-field="price"
+        bindinput="onNewProductInput"
+      />
 
-    <button class="create-btn" bindtap="createProduct">
-      新增商品
+      <input
+        class="input"
+        type="number"
+        placeholder="库存，例如：80"
+        value="{{newProduct.stock}}"
+        data-field="stock"
+        bindinput="onNewProductInput"
+      />
+
+      <input class="input" placeholder="单位，例如：瓶" value="{{newProduct.unit}}"
+        maxlength="16" data-field="unit" bindinput="onNewProductInput" />
+    </block>
+    <view wx:else class="form-label">先保存商品，再添加口味、容量等规格。</view>
+
+    <button class="create-btn" bindtap="createProduct" loading="{{savingProduct}}" disabled="{{savingProduct}}">
+      {{newProduct.mode === 'single' ? '创建并上架' : '创建并添加规格'}}
     </button>
   </view>
 
@@ -114,15 +128,16 @@
             <view class="product-header">
               <view class="product-name">{{item.name}}</view>
 
-              <view wx:if="{{item.enabled}}" class="enabled-tag">已上架</view>
+              <view wx:if="{{!item.hasEnabledVariants}}" class="disabled-tag">待完善规格</view>
+              <view wx:elif="{{item.enabled}}" class="enabled-tag">已上架</view>
               <view wx:else class="disabled-tag">已下架</view>
             </view>
 
             <view class="product-category">{{item.category}}</view>
 
             <view class="product-meta">
-              <view class="product-price">￥{{item.price}}</view>
-              <view class="product-stock">总库存：{{item.stock}}</view>
+              <view wx:if="{{item.variants.length}}" class="product-price">￥{{item.price}}</view>
+              <view class="product-stock">规格总库存：{{item.stock}}</view>
             </view>
 
             <view class="product-variant-summary">
@@ -157,7 +172,7 @@
               data-id="{{item.id}}"
               bindtap="toggleEnabledById"
             >
-              上架
+              {{item.hasEnabledVariants ? '上架' : '补充规格'}}
             </button>
           </view>
         </view>
